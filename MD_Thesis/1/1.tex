@@ -1,30 +1,27 @@
 % !TeX spellcheck = en_GB
-
-\chapter{image analysis}
-\subsection*{Meeting Viv 20. 08. 2026 - tools zur Bildverarbeitung}
-\textcolor{red}{dem hier würde ich nachgehen.}
-1. Im aha journal gibt es ein Paper von William E. Louch "Stretch Harmonizes Sarcomere Strain across the Cardiomyocyte". Dort wird für Bilverarbeitung ein Algorithmus verwendet, den wir hier verwenden können. (https://www.ahajournals.org/doi/10.1161/CIRCRESAHA.123.322588)
-
-
-2. Weiterhin - ein Paper von Joachim Greiner (A deep learning-enabled toolkit for the 3D segmentation
-of ventricular cardiomyocytes)
-
-3. Weiterhin. Sonaks Masterarbeit
-
-
 \chapter{Foundations}\label{SF}
+\section{Introduction to Graph Theory}
+The partly inhomogenous cell morphology poses some restrictions on choosing a straight forward approach as to implementing a PDE by finite differences as a grid. In particular, Y-building structures as in 
+
+\todo{include manne picture image analysis grid}.
+
+posed a problem when trying to implement 
+That is why we chose an approach based on graph theory which allowed all thinkable forms of connectedness between Z-disks.
+
+
+Thus we begin by a pragmatic introduction to graph theory.
+\begin{definition}\cite[p. 135]{EckGarcke2017} [Graph, Digraph] An undirected Graph $\mathcal{G}$ is a pair $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ of Vertices $\mathcal{V} = \{v_1, \dots, v_n\}$ and edges $\mathcal{E} = \{e_1, \dots, e_m\}$, where an edge $e_j \in \mathcal{E}$ connects two (not necessarily distinct) vertices $e_j = \{v_i, v_k\}, v_i, v_k \in \mathcal{V}$. A digraph is a directed graph, that is each edge $e_j = (v_i, v_k)$ is given by an \textit{ordered} pair of vertices: It has an origin vertex $o(e_j) = v_i$ and a terminal vertex $t(e_j) = v_k$. 
+\end{definition}
+
+The Kelvin-Voigt equation used in this article to model cardiomyocyte mechanics formulates as follows
+\begin{equation*}
+	\ddot{u} = \grad ( E:u + D:\dot{u}) + f(t)
+\end{equation*}
+
 \section{Where is this headed?}
-The work done in this thesis will be modeling. More specifically, we will model force and/or length of a human cardiomyocyte on the small scale of \textit{sarcomeres}. We include these parameters: FLNc WT and KO, Angle in Z-disks, Z-disk spacing and $Ca^{2+}$ \dots \newline 
-
-
-
-Why are we interested in such a model? FLNc mutations are a cause of suffering for their patients. FLNc mutations are seen largely together with dilative cardiomyopathie. Whereas the reduced ejection fraction for these patients is a burden, it can be helped and this is not a major cause of DCM induced death. However, most of these patients die because of arrythmia. With mutations in other structural proteins such as Titan, FLNa, FLNb \dots these patients do not obtain arrythmia, the question is why FLNc mutations cause arrythmias. \newline 
 
 
 We hypothesize, that under FLNc Knockout, the force and or length of sarcomeres is changed. We think that through a different angle in the Z-disks, force is lost. Maybe some sarcomeres are subject to an extreme amount of stress through altered cell architecture. Maybe $Ca^{2+}$ distribution in the cells is highly inhomogenous and induces \textit{intracellular} $Ca^{2+}$ waves. This, we do not know. In particular, we want to \textit{quantify} the loss of force or length in the sarcomeres due to the, if it turns out true, altered angles in Z-disks. \newline 
-
-What is the benefit of this quantification? If we establish such a model, it is possible to build on this an electromechanical coupling. Depending on the force/length of the sarcomeres, together with the Calcium transient, we might extend this model to see if the cardiomyocyte generates an abnormal action potential resp. Calcium-transient. This builds ground work in helping these patients. If we understand how Arrythmia is generated and what the mechanical cause is
-
 
 
 
@@ -40,7 +37,7 @@ And this is what the normal font looks like.
 
 \begin{definition}\cite[p. 135]{EckGarcke2017} [Differentialoperator] A mapping, on a function space that is mapping functions to such including their derivatives is called a \textit{differential operator}:
 \begin{equation*}
-	\mathcal{L}: C \rightarrow D, \mathcal{L}x(t) = sum_{i=0}^{n-1} \alpha_i x^i (t)
+	\mathcal{L}: C \rightarrow D, \mathcal{L}x(t) = \sum_{i=0}^{n-1} \alpha_i x^i (t)
 \end{equation*}
 The order of $\mathcal{L}$ is its highest appearing derivation order. It is called linear if $\mathcal{L}$ is linear $\mathcal{L}(ax + by) = a \mathcal{L}(x) + b \mathcal{L}(y)$.
 \end{definition}

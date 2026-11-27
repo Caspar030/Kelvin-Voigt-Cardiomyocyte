@@ -12,10 +12,105 @@ That is why we chose an approach based on graph theory which allowed all thinkab
 Thus we begin by a pragmatic introduction to graph theory.
 \begin{definition}\cite[p. 135]{EckGarcke2017} [Graph, Digraph] An undirected Graph $\mathcal{G}$ is a pair $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ of Vertices $\mathcal{V} = \{v_1, \dots, v_n\}$ and edges $\mathcal{E} = \{e_1, \dots, e_m\}$, where an edge $e_j \in \mathcal{E}$ connects two (not necessarily distinct) vertices $e_j = \{v_i, v_k\}, v_i, v_k \in \mathcal{V}$. A digraph is a directed graph, that is each edge $e_j = (v_i, v_k)$ is given by an \textit{ordered} pair of vertices: It has an origin vertex $o(e_j) = v_i$ and a terminal vertex $t(e_j) = v_k$. 
 \end{definition}
+\begin{definition} [Degree, Degree Matrix, Adjacency Matrix] For a directed Graph $\mathcal{G}$ we call the Degree of a node $v_j$, $\operatorname{deg}(v_j), v_j \in \mathcal{V}$ the number of incident vertices to $v_j$. If $\mathcal{G}$ is a digraph, we call $\operatorname{deg}^+(v_j)$ the number of terminal nodes connected to $v_j$, that is $\operatorname{deg}^+(v_j) = \mid \{v_i \in \mathcal{V} | (v_j, v_i) \in \mathcal{E} \} |$. Likewise, $\operatorname{deg}^-(v_j) = | \{v_i \in \mathcal{V} \mid (v_i, v_j) \in \mathcal{E} \} |$ is the number of origin nodes, that terminate on $v_j$. \newline
+	The adjacency matrix $A=[a_{ij}] \in \mathbb{R}^{n \times n}$ where $n = | \mathcal{V} |$ is defined by
+\begin{equation}
+A_{ij} =
+\begin{cases}
+	1, & \text{if } (v_i,v_j)\in \mathcal{E},\\
+0, & \text{otherwise}.
+\end{cases}
+\end{equation}
+The Degree Matrix $D$ is defined by $D = \operatorname{diag}(\operatorname{deg}(v_1), \dots, \operatorname{deg}(v_1))$.
+\end{definition}
+\begin{definition}[Laplacian Matrix]
+	The Laplacian Matrix is given by $L := D-A$.
+\end{definition}
+By definition of the Laplacian matrix, $(1, \dots, 1)^T$ is an eigenvector to the eigenvalue $0$ of $L$.
+
+
+\begin{definition}[Metric Graph]
+A metric graph \(\Gamma\) is defined by a combinatorial graph
+\(\mathcal{G} = (\mathcal{V}, \mathcal{E})\) and a vector of edge lengths
+\[
+\boldsymbol{\ell} := (\ell_{e_1}, \ldots, \ell_{e_m})^T \in \mathbb{R}^m
+\]
+with \(\ell_e \in \mathbb{R}^+\) for all \(e \in \mathcal{E}\), by
+\begin{enumerate}
+    \item[(a)] assigning an (arbitrary but fixed) orientation to each edge \(e\),
+    \item[(b)] assigning the length \(\ell_e\) to each edge \(e\),
+    \item[(c)] parameterizing each edge by
+    \[
+    x_e \in [0,\ell_e],
+    \]
+    where the coordinate \(x_e\) is increasing in the direction of \(e\).
+\end{enumerate}
+\end{definition}
+
+
+\todo{this definition we dont need. It suffices to have a function on $\mathcal{V}$}
+
+\begin{definition}
+A function \(u : \Gamma \to \mathbb{R}\) on a metric graph is a collection
+\[
+\{u_e\}_{e \in \mathcal{E}}
+\]
+of functions \(u_e : [0,\ell_e] \to \mathbb{R}\) defined on the edges
+\(e \in \mathcal{E}\).
+\end{definition}
+The notion of continuity of $u$ comes straight forward.
+\begin{definition}
+\begin{enumerate}
+    \item[(a)] The space of square integrable, measurable functions on
+    \(\Gamma\) is given by
+    \[
+    L^2(\Gamma) := \bigoplus_{e \in \mathcal{E}} L^2(e)
+    \qquad \text{with} \qquad
+    \|u\|_\Gamma^2 := \sum_{e \in \mathcal{E}} \|u_e\|_{L^2(e)}^2
+    \]
+    where
+    \[
+    \|u_e\|_{L^2(e)}^2 := \langle u_e,u_e\rangle_e
+    \]
+    and
+    \[
+    \langle u_e,w_e\rangle_e :=
+    \int_0^{\ell_e} u_e(x)w_e(x)\,\mathrm{d}x
+    \quad \text{for } u_e,w_e \in L^2(e).
+    \]
+    The corresponding \(L^2(\Gamma)\) inner product on \(\Gamma\)
+    is defined by
+    \[
+    (u,w)_\Gamma :=
+    \int_\Gamma u(x)w(x)\,\mathrm{d}x
+    =
+    \sum_{e \in \mathcal{E}}
+    \int_0^{\ell_e} u_e(x)w_e(x)\,\mathrm{d}x.
+    \]
+\end{enumerate}
+\end{definition}
+
+
+\todo{This is important.}
+The Laplacian Matrix $\mathcal{G}$ can be thought of as an operator on a (general) graph $\mathcal{G}$:
+\[
+(Lu)(v_i)
+=
+\sum_{v_j \in \mathcal{V}} L_{ij}\,u(v_j)
+=
+\deg(v_i)\,u(v_i)
+-
+\sum_{v_j \sim v_i} u(v_j).
+\]
+
+
+
+
+
 
 The Kelvin-Voigt equation used in this article to model cardiomyocyte mechanics formulates as follows
 \begin{equation*}
-	\ddot{u} = \grad ( E:u + D:\dot{u}) + f(t)
+	\ddot{u} = \nabla ( E:u + D:\dot{u}) + f(t)
 \end{equation*}
 
 \section{Where is this headed?}

@@ -7,8 +7,10 @@ ToDo's
 1. Festplatte nehmen zu Viv
 
 2. Für die Präsentation der Doktorarbeit eine Präsentation machen mit Animationen wie bei 3blue1brown
+Als Input für den R-Code Bilder erlauben? Das wäre doch toll.
 
-2. Beliebige Zusammenhängende Mengen erlauben. Nicht nur noch gitter.
+
+2. Beliebige Graphen. Nicht nur noch gitter.
 3. Boundary conditions einarbeiten: Glass rods. Ein glass rod im inneren: fixierte Punkte. 
 Ein anderer Glass rod fixiert nur knoten miteinander fest, lokal.
 

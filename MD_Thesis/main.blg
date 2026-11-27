@@ -1,15 +1,15 @@
 [0] Config.pm:307> INFO - This is Biber 2.17
 [0] Config.pm:310> INFO - Logfile is 'main.blg'
-[116] biber:340> INFO - === Di Sep 29, 2026, 15:46:48
-[137] Biber.pm:418> INFO - Reading 'main.bcf'
-[224] Biber.pm:972> INFO - Found 1 citekeys in bib section 0
-[240] Biber.pm:4383> INFO - Processing section 0
-[254] Biber.pm:4574> INFO - Looking for bibtex file 'bibliography.bib' for section 0
-[255] bibtex.pm:1713> INFO - LaTeX decoding ...
-[274] bibtex.pm:1518> INFO - Found BibTeX data source 'bibliography.bib'
-[342] UCollate.pm:68> INFO - Overriding locale 'en-GB' defaults 'variable = shifted' with 'variable = non-ignorable'
-[342] UCollate.pm:68> INFO - Overriding locale 'en-GB' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[342] Biber.pm:4203> INFO - Sorting list 'anyt/global//global/global' of type 'entry' with template 'anyt' and locale 'en-GB'
-[342] Biber.pm:4209> INFO - No sort tailoring available for locale 'en-GB'
-[345] bbl.pm:654> INFO - Writing 'main.bbl' with encoding 'UTF-8'
-[346] bbl.pm:757> INFO - Output to main.bbl
+[97] biber:340> INFO - === Mi Nov 25, 2026, 11:47:07
+[120] Biber.pm:418> INFO - Reading 'main.bcf'
+[191] Biber.pm:972> INFO - Found 2 citekeys in bib section 0
+[205] Biber.pm:4383> INFO - Processing section 0
+[217] Biber.pm:4574> INFO - Looking for bibtex file 'bibliography.bib' for section 0
+[219] bibtex.pm:1713> INFO - LaTeX decoding ...
+[236] bibtex.pm:1518> INFO - Found BibTeX data source 'bibliography.bib'
+[297] UCollate.pm:68> INFO - Overriding locale 'en-GB' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[297] UCollate.pm:68> INFO - Overriding locale 'en-GB' defaults 'variable = shifted' with 'variable = non-ignorable'
+[297] Biber.pm:4203> INFO - Sorting list 'anyt/global//global/global' of type 'entry' with template 'anyt' and locale 'en-GB'
+[297] Biber.pm:4209> INFO - No sort tailoring available for locale 'en-GB'
+[300] bbl.pm:654> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[301] bbl.pm:757> INFO - Output to main.bbl

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.1.30)  10 OCT 2026 13:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.1.30)  25 NOV 2026 18:17
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1186,7 +1186,7 @@ Package: aligned-overset 2018/04/04 v0.1.0 aligned overset and underset
 \c@definition=\count502
 Package csquotes Info: Checking for multilingual support...
 Package csquotes Info: ... found 'babel' package.
- (./main.aux (./intro/titlepage.aux) (./intro/acknowledgements.aux) (./intro/introduction.aux) (./end/erklaerungen.aux))
+ (./main.aux (./intro/titlepage.aux) (./intro/acknowledgements.aux) (./1/1.aux) (./end/erklaerungen.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 207.
@@ -1451,12 +1451,7 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 4.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
-)
-Overfull \hbox (0.15294pt too wide) detected at line 8
- []\T1/cmr/bx/n/10.95 xiii
- []
-
-)
+))
 \tf@toc=\write7
 \openout7 = `main.toc'.
 
@@ -1466,49 +1461,9 @@ Overfull \hbox (0.15294pt too wide) detected at line 8
 
 
 ]
-\openout2 = `intro/introduction.aux'.
+\openout2 = `1/1.aux'.
 
- (./intro/introduction.tex [1
-
-
-] [2] Excluding 'comment' comment.
-Underfull \hbox (badness 10000) in paragraph at lines 95--97
-
- []
-
-
-Overfull \hbox (87.81557pt too wide) in paragraph at lines 98--103
-\T1/cmr/m/n/10.95 (-20) form-al-is-men wie [] 
- []
-
-[3] [4] [5] [6] [7]
-Underfull \hbox (badness 10000) in paragraph at lines 466--468
-
- []
-
-
-Overfull \hbox (102.7598pt too wide) detected at line 478
-[][][][][] []  \OML/cmm/m/it/10.95 dx \OT1/cmr/m/n/10.95 = 0
- []
-
-[8] [9]
-Package hyperref Info: bookmark level for unknown todo defaults to 0 on input line 533.
-
-Underfull \hbox (badness 10000) in paragraph at lines 558--558
-[]|\T1/cmr/m/n/10.95 (+20) Linearisierte Verzerrungs-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 558--558
-[]|\T1/cmr/m/n/10.95 (+20) Linearisierte Kon-stitutivgleichung
- []
-
-[10]
-Overfull \hbox (16.49493pt too wide) in paragraph at lines 584--585
-\T1/cmr/m/n/10.95 (-20) Hook'sche Ge-setz. Wir wer-den den Span-nung-stensor in der Cauchy-Eulerschen Be-we-gungsgleichung
- []
-
-[11] [12]
+ (./1/1.tex
 chapter 1.
 
 Class scrreprt Warning: \float@addtolists detected!
@@ -1525,354 +1480,18 @@ Class scrreprt Warning: \float@addtolists detected!
 (scrreprt)              a package that still implements the
 (scrreprt)              deprecated \float@addtolist interface.
 
-[13
+Package hyperref Info: bookmark level for unknown todo defaults to 0 on input line 6.
+[1
+
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 649--650
+Underfull \hbox (badness 10000) in paragraph at lines 119--120
 
  []
 
-\c@anmerkung=\count511
-
-./intro/introduction.tex:667: LaTeX Error: Environment Anmerkung undefined.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.667 \begin{Anmerkung}
-                       
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-
-./intro/introduction.tex:669: LaTeX Error: \begin{document} ended by \end{Anmerkung}.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.669 \end{Anmerkung}
-                     
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-[14]
-Overfull \hbox (14.91473pt too wide) detected at line 759
-[]
- []
-
-
-Overfull \hbox (10.88788pt too wide) in paragraph at lines 759--759
-[] 
- []
-
-./intro/introduction.tex:775: Extra }, or forgotten \right.
-<template> }
-            $}\ifmeasuring@ \savefieldlength@ \fi \set@field \endtemplate 
-l.775 \end{align*}
-                  
-I've deleted a group-closing symbol because it seems to be
-spurious, as in `$x}$'. But perhaps the } is legitimate and
-you forgot something else, as in `\hbox{$x}'. In such cases
-the way to recover is to insert both the forgotten and the
-deleted material, e.g., by typing `I$}'.
-
-./intro/introduction.tex:775: Missing \right. inserted.
-<inserted text> 
-                \right .
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing \right. inserted.
-<inserted text> 
-                \right .
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Extra \right.
-<argument> ... _x(i,j)\, \Delta _x u(i,j) \right )
-                                                   + \left ( D_y^+ \mu _y(i,...
-l.775 \end{align*}
-                  
-I'm ignoring a \right that had no matching \left.
-
-./intro/introduction.tex:775: Missing { inserted.
-<inserted text> 
-                {
-l.775 \end{align*}
-                  
-I've put in what seems to be necessary to fix
-the current column of the current alignment.
-Try to go on, since this might almost work.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Extra \right.
-<argument> ...(i,j) + \kappa (i,j) u(i,j) \right )
-                                                   + 
-l.775 \end{align*}
-                  
-I'm ignoring a \right that had no matching \left.
-
-./intro/introduction.tex:775: Missing { inserted.
-<inserted text> 
-                {
-l.775 \end{align*}
-                  
-I've put in what seems to be necessary to fix
-the current column of the current alignment.
-Try to go on, since this might almost work.
-
-./intro/introduction.tex:775: Extra }, or forgotten \right.
-<template> }
-            $}\ifmeasuring@ \savefieldlength@ \fi \set@field \endtemplate 
-l.775 \end{align*}
-                  
-I've deleted a group-closing symbol because it seems to be
-spurious, as in `$x}$'. But perhaps the } is legitimate and
-you forgot something else, as in `\hbox{$x}'. In such cases
-the way to recover is to insert both the forgotten and the
-deleted material, e.g., by typing `I$}'.
-
-./intro/introduction.tex:775: Missing \right. inserted.
-<inserted text> 
-                \right .
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing \right. inserted.
-<inserted text> 
-                \right .
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Extra \right.
-<argument> ... _x(i,j)\, \Delta _x u(i,j) \right )
-                                                   + \left ( D_y^+ \mu _y(i,...
-l.775 \end{align*}
-                  
-I'm ignoring a \right that had no matching \left.
-
-./intro/introduction.tex:775: Missing \endgroup inserted.
-<inserted text> 
-                \endgroup 
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-
-./intro/introduction.tex:775: LaTeX Error: Command \c@anmerkung already defined.
-               Or name \end... illegal, see p.192 of the manual.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.775 \end{align*}
-                  
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-./intro/introduction.tex:775: Misplaced \omit.
-<recently read> \omit 
-                      
-l.775 \end{align*}
-                  
-I expect to see \omit only after tab marks or the \cr of
-an alignment. Proceed, and I'll ignore this case.
-
-./intro/introduction.tex:775: Missing { inserted.
-<inserted text> 
-                {
-l.775 \end{align*}
-                  
-I've put in what seems to be necessary to fix
-the current column of the current alignment.
-Try to go on, since this might almost work.
-
-./intro/introduction.tex:775: Missing } inserted.
-<inserted text> 
-                }
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-./intro/introduction.tex:775: Extra \right.
-<argument> ...(i,j) + \kappa (i,j) u(i,j) \right )
-                                                   + 
-l.775 \end{align*}
-                  
-I'm ignoring a \right that had no matching \left.
-
-./intro/introduction.tex:775: Missing \endgroup inserted.
-<inserted text> 
-                \endgroup 
-l.775 \end{align*}
-                  
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-
-./intro/introduction.tex:775: LaTeX Error: Command \c@anmerkung already defined.
-               Or name \end... illegal, see p.192 of the manual.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.775 \end{align*}
-                  
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-./intro/introduction.tex:775: Misplaced \omit.
-<recently read> \omit 
-                      
-l.775 \end{align*}
-                  
-I expect to see \omit only after tab marks or the \cr of
-an alignment. Proceed, and I'll ignore this case.
-
-./intro/introduction.tex:775: Missing { inserted.
-<inserted text> 
-                {
-l.775 \end{align*}
-                  
-I've put in what seems to be necessary to fix
-the current column of the current alignment.
-Try to go on, since this might almost work.
-
-
-Overfull \hbox (5.8029pt too wide) detected at line 775
-[]
- []
-
-
-Overfull \hbox (10.88788pt too wide) in paragraph at lines 775--775
-[] 
- []
-
-./intro/introduction.tex:778: Undefined control sequence.
-l.778 \Todo
-           {Rechencluster BaWü Zugang für Berechnungen. Mit Viv reden}.
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-[15] [16]
-Underfull \hbox (badness 10000) in paragraph at lines 808--809
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 810--811
-
- []
-
-
-Overfull \hbox (19.70827pt too wide) detected at line 821
-\OML/cmm/m/it/10.95 x\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 200\OML/cmm/m/it/10.95 ;  x\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 230\OML/cmm/m/it/10.95 ;  t[] \OT1/cmr/m/n/10.95 = []\OML/cmm/m/it/10.95 ;  r \OT1/cmr/m/n/10.95 = [] = 1\OML/cmm/m/it/10.95 ; \OT1/cmr/m/n/10.95 15[]
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 829--831
-
- []
-
-[17]) [18]
+[2]) [3]
 chapter without number
-[1
+[4
 
 
 
@@ -1894,9 +1513,9 @@ Underfull \hbox (badness 10000) in paragraph at lines 18--19
 
  []
 
-) [2
+) [5
 
-] (./main.aux (./intro/titlepage.aux) (./intro/acknowledgements.aux) (./intro/introduction.aux) (./end/erklaerungen.aux))
+] (./main.aux (./intro/titlepage.aux) (./intro/acknowledgements.aux) (./1/1.aux) (./end/erklaerungen.aux))
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
 Package logreq Info: Writing requests to 'main.run.xml'.
@@ -1904,18 +1523,18 @@ Package logreq Info: Writing requests to 'main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 53051 strings out of 478287
- 1207942 string characters out of 5849289
- 2251504 words of memory out of 5000000
- 70130 multiletter control sequences out of 15000+600000
- 497892 words of font info for 179 fonts, out of 8000000 for 9000
+ 52253 strings out of 478287
+ 1189443 string characters out of 5849289
+ 2235372 words of memory out of 5000000
+ 69454 multiletter control sequences out of 15000+600000
+ 494662 words of font info for 135 fonts, out of 8000000 for 9000
  1143 hyphenation exceptions out of 8191
- 108i,23n,106p,10599b,2455s stack positions out of 5000i,500n,10000p,200000b,80000s
-{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1200.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx2074.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx2488.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1728.pfb>
-Output written on main.pdf (26 pages, 1710317 bytes).
+ 108i,20n,106p,10599b,2455s stack positions out of 5000i,500n,10000p,200000b,80000s
+{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx2074.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx2488.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1728.pfb>
+Output written on main.pdf (11 pages, 1592864 bytes).
 PDF statistics:
- 359 PDF objects out of 1000 (max. 8388607)
- 273 compressed objects within 3 object streams
- 75 named destinations out of 1000 (max. 500000)
- 53324 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 222 PDF objects out of 1000 (max. 8388607)
+ 159 compressed objects within 2 object streams
+ 32 named destinations out of 1000 (max. 500000)
+ 47164 words of extra memory for PDF output out of 51595 (max. 10000000)
 

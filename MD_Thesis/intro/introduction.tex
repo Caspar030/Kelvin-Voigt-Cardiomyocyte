@@ -2,63 +2,8 @@
 \chapter*{Introduction}
 	\addcontentsline{toc}{chapter}{Introduction}
 	\markboth{Introduction}{}
-	Vorwort:
-
-	In my family, the only person I know of to have worked in medicine is my grandfather. He wrote his doctoral thesis in the 1920s in Berlin, the topic was a case report of a myxoma that a patient reported which was assigned to him by his supervisor. In this case report, he wrote down his observations. The short paper was not very empirical but I admire his writing style.
-
-	The thesis presented here uses a mathematical equation as cement to be moulded around the data of a contracting myocyte. This equation, the data and the computational capability used are means, which were not available a hundred years ago.
-
-	This allows for an analogy. If we think of us humans as captains of a ship, the metaphore comes close, that our engines have become a lot more powerful compared to the past. Nevertheless, it is of even greater importance that we set the course of our ship with a clear, forseeing mind. We must even more wisely use our ressources. And we shall thoroughly answer the question what good the work is, that we are about to do.
-
-	We humans might have a bigger toolshed by now. And it seems as if this toolshed is not likely becoming smaller in the future. But are we more satisfied with our lives today than in earlier days?  Do we feel more connected with the people around us? Do we experience our life and our actions as meaningful? Of course this is difficult to answer. But since the do's and habits of everyday have changed substantially from a hundred years ago, it would come as a surprise to think these endpoints would evolve untouched by this.
-
-
-	However, what is striking to me is not the question if we feel more connected or see our lifes as more meaningful. It is, if we know how to get there. Do we know, what to do, to achieve a content and meaningful life? And here it seems to me that we have not made the big scientific leap that we made in other areas. We still seem blind on how to achieve this.
-
-
-	To not make this text to fatalistic, the takeaway I would like the reader to have is to simply ask to investigate on the ebb and flow of their wellbeing. In general, we should have a good time while we are at it. And this is something research shall pay tribute to. To embrace the state where medicine is not only dodging the slings and arrows that lives throws our way but to embrace the question what makes humans flourish.
-
-	\textcolor{red}{Ist das wohl etwas zu dick aufgetragen.}
-
-
-
-	In this thesis, we introduce a damped wave equation to model the mechanistic behavior of a cardiomyocyte on the level of its sarcomeres. 
-
-
-	As in any field of abstraction, an observer makes a, more or less, accurate observation of reality. This observation might be considered as a phenomena, that one is interested in researching further. The thinking mind comes into play by producing some kind of \textit{idea}, that is, a mechanism that encapsulates the occurence of the phenomena one is interested in. Thorougly speaking, we call this idea \textit{a model}. A model has the notable property to generate \textit{predictions}.
-
-It is notable to mention, that any observation and any model of reality  has some quirks. However, there are some models, whose fit to the observed data is satisfactory; and even more compelling the leaner the model is. A model many people might recognize is,
-
-\begin{equation*}
-	F_g = G \frac{m_1 \ m_2}{r^2},
-\end{equation*}
-
-the Law of Gravity. Here, the parameter that had to be fitted was the gravitational constant
-\begin{equation*}
-	G  \sim 6,67 \ 10^{-11} \frac{m^3}{kg \ s^2}
-\end{equation*}
-The model impresses by consisting of only three variables. However, the predictions it generates for everyday purposes are overshadowed only by the lacking quality of its observations.
-
-In this case, it is said that the observer sat below a tree watching an apple fall down, when suddenly the idea of the model arose.
-
-
-
-
-
-In the paper  introduce a sublinear operator on the class of bounded continuous functions that can be thought of as a generalized expectation. They prove that this operator is a viscosity solution to an associated partial differential equation. To prove this, they rely on an optimality property that the operator satisfies. We call this property \emph{dynamic programming principle} (DPP). The DPP formalizes the idea that for a value function to be optimal in a dynamic system, it is necessary and sufficient, if we
-\begin{itemize}
-	\item consider it starting from a future point in time $t > 0$ in an arbitrary state and find an optimal control starting there;
-	\item optimize over the whole time horizon for the reduced problem, which, starting at time $t$, uses the above optimal controls.
-\end{itemize}
-For papers in a similar framework, the dynamic programming principle is often the backbone of such work 
-
-This thesis happens in a similar setting. We take the same approach as  for a slightly different operator which will be convex and not sublinear. Our main focus will be to retrace their proof of the viscosity solution in our case. A key property that we aim to establish in this way is domain invariance. Thus we work towards showing that continuous bounded functions are mapped to such. Establishing this so called $\mathcal{C}_b$-\emph{Feller}-property enables us to look at the convex expectation as a semigroup on the time interval.
-
-Aside from studying these regularity properties, we address the question of wether our solution is unique. We investigate if under certain conditions, uniqueness at the level of viscosity solutions carries over to the level of semigroups. \newpage
-
-
 	\subsection*{Acknowledgements}
-I acknowledge the use of OpenAI’s ChatGPT (version 5.2) for assistance with phrasing suggestions, improving the readability of the text, and generating LaTeX code for the figures included in this thesis.
+I acknowledge the use of OpenAI’s ChatGPT (version 5.2) for assistance with generating R-code, phrasing suggestions, improving the readability of the text, and generating LaTeX code for the figures included in this thesis.
 
 All analyses, interpretations, and conclusions presented in this report are entirely my own.
 

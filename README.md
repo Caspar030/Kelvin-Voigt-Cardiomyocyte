@@ -1,3 +1,6 @@
-Hallo im github zur Modellierung der Mechanik einer Herzmuskelzelle in der AG Timmermann.
+# Kelvin-Voigt Cardiomyocyte Model
 
-Es ist hier noch etwas unordentlich. Der interessante Teil spielt sich zur Zeit im Unterordner R und dort in der Version B ab. Ich werde noch aufräumen.
+Hallo und willkommen im github zur Modellierung der Mechanik einer Herzmuskelzelle.
+Es ist leider gerade etwas unordentlich, daher verweise ich direkt auf den Ort, wo die Musik spielt:
+
+der spannende Teil passiert derzeit hier **[Kelvin-Voigt-Version-B](./R/Kelvin-Voigt-Version-B)**.

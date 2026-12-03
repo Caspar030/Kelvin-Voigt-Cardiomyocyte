@@ -8,40 +8,53 @@
 #   graph_geometry.R
 #   Matrix package
 #
-# Uses direct neighbors from the reference graph.
-#
-# Reconstruction:
-#   u_j - u_i approximately equals G_i * (X_j - X_i)
-#
 # Supported spatial dimensions:
-#   1, 2, 3
+#   1D, 2D, 3D
 #
-# Current rank-deficiency policy:
-#   "error"
+# Local reconstruction at node i:
 #
-# Missing gradient directions are NOT filled.
-# The policy interface is reserved for future extensions.
+#   G_i = argmin_G sum_j w_ij *
+#         || (u_j - u_i) - G * (X_j - X_i) ||^2
 #
-# Outputs:
-#   H: nodal displacement -> full displacement gradient
-#   B: nodal displacement -> symmetric linear strain
+# Only direct graph neighbors are used.
+# Geometry is evaluated in the reference configuration.
 #
-# DOF ordering:
-#   All spatial components of node 1,
-#   then all components of node 2, etc.
+# Numerical solution:
+#   Singular value decomposition (SVD).
+#   No explicit normal-equation inversion.
+#
+# Rank-deficient neighborhoods:
+#   Diagnosed and rejected.
+#   No missing directions are filled.
+#
+# Output operators:
+#   H: nodal displacement -> displacement gradients
+#   B: nodal displacement -> symmetric linear strains
+#
+# Displacement-vector ordering:
+#   All components of node 1, then node 2, etc.
 #
 # Tensor ordering at each node:
 #   R column-major order: as.vector(G)
 #
-# No material law, force assembly or condition enforcement here.
+# For 2D:
+#   G_xx, G_yx, G_xy, G_yy
+#
+# This module does NOT:
+#   - evaluate material tensors;
+#   - calculate stresses or forces;
+#   - apply fixed or rigid-group conditions;
+#   - generate ODEs.
+#
+# Rebuild operators after changing the reference geometry
+# or the graph connections.
 # ============================================================
 
 
 # ------------------------------------------------------------
-# 1. Inspect local neighborhoods
+# 1. Inspect local reference neighborhoods
 #
-# This function does not require full local rank.
-# It therefore also returns diagnostics for deficient nodes.
+# Returns diagnostics even for rank-deficient nodes.
 # ------------------------------------------------------------
 
 inspect_graph_neighborhoods <- function(
@@ -55,10 +68,6 @@ inspect_graph_neighborhoods <- function(
     stop("graph must be a model_graph.", call. = FALSE)
   }
   
-  if (!requireNamespace("Matrix", quietly = TRUE)) {
-    stop("The Matrix package is required.", call. = FALSE)
-  }
-  
   weighting <- match.arg(weighting)
   
   if (!is.numeric(rank_tolerance) ||
@@ -66,14 +75,20 @@ inspect_graph_neighborhoods <- function(
       !is.finite(rank_tolerance) ||
       rank_tolerance <= 0 ||
       rank_tolerance >= 1) {
-    stop("rank_tolerance must lie strictly between 0 and 1.")
+    stop(
+      "rank_tolerance must lie strictly between 0 and 1.",
+      call. = FALSE
+    )
   }
   
   if (!is.numeric(condition_limit) ||
       length(condition_limit) != 1L ||
       !is.finite(condition_limit) ||
       condition_limit < 1) {
-    stop("condition_limit must be finite and at least 1.")
+    stop(
+      "condition_limit must be finite and at least 1.",
+      call. = FALSE
+    )
   }
   
   X <- graph$prepared$reference_position
@@ -81,14 +96,35 @@ inspect_graph_neighborhoods <- function(
   d <- graph$dimension
   n <- length(ids)
   
-  if (!(d %in% 1:3) ||
+  if (!is.numeric(d) ||
+      length(d) != 1L ||
+      !(d %in% 1:3)) {
+    stop("Graph dimension must be 1, 2 or 3.", call. = FALSE)
+  }
+  
+  d <- as.integer(d)
+  
+  if (n < 1L ||
       !is.matrix(X) ||
       !is.numeric(X) ||
       nrow(X) != n ||
       ncol(X) != d ||
       any(!is.finite(X)) ||
       !identical(rownames(X), ids)) {
-    stop("Invalid prepared reference geometry.")
+    stop(
+      "Invalid prepared reference geometry.",
+      call. = FALSE
+    )
+  }
+  
+  neighbors <- graph$prepared$neighbors
+  
+  if (!is.list(neighbors) ||
+      !identical(names(neighbors), ids)) {
+    stop(
+      "Prepared neighbor lists must follow node IDs.",
+      call. = FALSE
+    )
   }
   
   local_data <- setNames(vector("list", n), ids)
@@ -97,7 +133,7 @@ inspect_graph_neighborhoods <- function(
     node = ids,
     neighbors = integer(n),
     rank = integer(n),
-    missing_directions = integer(n),
+    missing_directions = rep(d, n),
     condition = rep(Inf, n),
     status = rep("rank_deficient", n),
     stringsAsFactors = FALSE
@@ -105,31 +141,50 @@ inspect_graph_neighborhoods <- function(
   
   for (i in seq_len(n)) {
     
-    neighbor_ids <- graph$prepared$neighbors[[ids[i]]]
+    neighbor_ids <- neighbors[[i]]
+    
+    if (!is.character(neighbor_ids) ||
+        anyNA(neighbor_ids)) {
+      stop(
+        "Invalid neighbor list at node '", ids[i], "'.",
+        call. = FALSE
+      )
+    }
+    
     j <- match(neighbor_ids, ids)
     
     if (anyNA(j) ||
-        anyDuplicated(j) ||
+        anyDuplicated(j) > 0L ||
         any(j == i)) {
-      stop("Invalid neighbor list at node '", ids[i], "'.")
+      stop(
+        "Invalid neighbor references at node '", ids[i], "'.",
+        call. = FALSE
+      )
     }
     
     count <- length(j)
     diagnostics$neighbors[i] <- count
     
+    # An isolated node provides no spatial derivative data.
     if (count == 0L) {
-      
-      diagnostics$missing_directions[i] <- d
       
       local_data[[i]] <- list(
         neighbor_indices = integer(0),
+        reference_vectors = matrix(
+          numeric(0),
+          nrow = 0L,
+          ncol = d
+        ),
+        weights = numeric(0),
+        singular_values = numeric(0),
         derivative_map = NULL
       )
       
       next
     }
     
-    # Reference vectors: one row per neighbor.
+    # Reference vectors:
+    # one row for each X_j - X_i.
     r <- sweep(
       X[j, , drop = FALSE],
       MARGIN = 2L,
@@ -140,13 +195,18 @@ inspect_graph_neighborhoods <- function(
     lengths <- sqrt(rowSums(r^2))
     
     if (any(!is.finite(lengths)) || any(lengths <= 0)) {
-      stop("Invalid neighbor separation at node '", ids[i], "'.")
+      stop(
+        "Invalid neighbor separation at node '", ids[i], "'.",
+        call. = FALSE
+      )
     }
     
-    # Scale geometry before evaluating its numerical rank.
+    # Normalize geometry before evaluating numerical rank.
     scale <- max(lengths)
     r_scaled <- r / scale
     
+    # A common factor in all weights at one node does not
+    # change the least-squares solution.
     weights <- switch(
       weighting,
       inverse_distance_squared = (scale / lengths)^2,
@@ -154,9 +214,13 @@ inspect_graph_neighborhoods <- function(
     )
     
     if (any(!is.finite(weights))) {
-      stop("Invalid reconstruction weights at node '", ids[i], "'.")
+      stop(
+        "Nonfinite weights at node '", ids[i], "'.",
+        call. = FALSE
+      )
     }
     
+    # Weighted reference geometry.
     A <- sweep(
       r_scaled,
       MARGIN = 1L,
@@ -165,7 +229,6 @@ inspect_graph_neighborhoods <- function(
     )
     
     decomposition <- svd(A)
-    
     singular_values <- decomposition$d
     
     local_rank <- sum(
@@ -193,11 +256,12 @@ inspect_graph_neighborhoods <- function(
         "ok"
       }
       
-      # P maps scalar neighbor differences to a spatial gradient:
+      # Maps scalar neighbor differences to the gradient:
       #
       # grad(q)_i = P %*% (q_neighbors - q_i)
       #
-      # Only constructed for full-rank neighborhoods.
+      # P has dimensions:
+      #   spatial_dimension x number_of_neighbors
       inverse_singular <- diag(
         x = 1 / singular_values,
         nrow = d,
@@ -214,12 +278,21 @@ inspect_graph_neighborhoods <- function(
         STATS = sqrt(weights),
         FUN = "*"
       ) / scale
+      
+      if (any(!is.finite(derivative_map))) {
+        stop(
+          "Nonfinite reconstruction coefficients at node '",
+          ids[i], "'.",
+          call. = FALSE
+        )
+      }
     }
     
     local_data[[i]] <- list(
       neighbor_indices = j,
       reference_vectors = r,
       weights = weights,
+      singular_values = singular_values,
       derivative_map = derivative_map
     )
   }
@@ -240,12 +313,10 @@ inspect_graph_neighborhoods <- function(
 
 
 # ------------------------------------------------------------
-# 2. Rank-deficiency policy
+# 2. Reconstruction policy
 #
-# Future extension point.
-#
-# No extrapolation, neighbor-gradient continuation or
-# minimum-norm completion is implemented.
+# Extension point for future handling of missing directions.
+# Currently only explicit rejection is implemented.
 # ------------------------------------------------------------
 
 check_graph_reconstruction_policy <- function(
@@ -256,7 +327,7 @@ check_graph_reconstruction_policy <- function(
   if (!identical(rank_deficient, "error")) {
     stop(
       "Only rank_deficient = 'error' is implemented. ",
-      "Gradient completion is reserved for a future extension.",
+      "Gradient completion is not implemented.",
       call. = FALSE
     )
   }
@@ -269,11 +340,11 @@ check_graph_reconstruction_policy <- function(
   
   if (length(deficient) > 0L) {
     stop(
-      "Underestimated spatial rank: a full ",
+      "Insufficient spatial rank for a full ",
       inspection$dimension,
-      "D gradient cannot be reconstructed at node(s): ",
+      "D gradient at node(s): ",
       paste(deficient, collapse = ", "),
-      ". Inspect with inspect_graph_neighborhoods(). ",
+      ". Use inspect_graph_neighborhoods() for diagnostics. ",
       "No missing directions have been filled.",
       call. = FALSE
     )
@@ -285,9 +356,9 @@ check_graph_reconstruction_policy <- function(
   
   if (length(ill_conditioned) > 0L) {
     stop(
-      "Ill-conditioned gradient reconstruction at node(s): ",
+      "Ill-conditioned reconstruction at node(s): ",
       paste(ill_conditioned, collapse = ", "),
-      ". Inspect the neighborhood geometry.",
+      ". Inspect the reference neighborhood geometry.",
       call. = FALSE
     )
   }
@@ -297,7 +368,7 @@ check_graph_reconstruction_policy <- function(
 
 
 # ------------------------------------------------------------
-# 3. Assemble gradient and strain operators
+# 3. Assemble global gradient and strain operators
 # ------------------------------------------------------------
 
 build_graph_operators <- function(
@@ -307,6 +378,13 @@ build_graph_operators <- function(
     rank_tolerance = 1e-10,
     condition_limit = 1e8
 ) {
+  
+  if (!requireNamespace("Matrix", quietly = TRUE)) {
+    stop(
+      "The Matrix package is required.",
+      call. = FALSE
+    )
+  }
   
   inspection <- inspect_graph_neighborhoods(
     graph = graph,
@@ -324,7 +402,12 @@ build_graph_operators <- function(
   n <- length(ids)
   d <- inspection$dimension
   
-  # Assemble one sparse block per node.
+  axes <- colnames(graph$prepared$reference_position)
+  
+  if (is.null(axes)) {
+    axes <- c("x", "y", "z")[seq_len(d)]
+  }
+  
   blocks <- vector("list", n)
   
   for (i in seq_len(n)) {
@@ -341,7 +424,7 @@ build_graph_operators <- function(
     for (a in seq_len(d)) {
       for (b in seq_len(d)) {
         
-        # Local row for G[a,b].
+        # G[a,b] = derivative of u[a] with respect to X[b].
         tensor_row <- a + (b - 1L) * d
         
         dof_columns <- c(
@@ -374,9 +457,14 @@ build_graph_operators <- function(
   
   H <- do.call(rbind, blocks)
   
-  # Local tensor symmetrization:
+  # Local symmetrizer:
+  #
   # epsilon[a,b] = (G[a,b] + G[b,a]) / 2
-  S <- matrix(0, nrow = d * d, ncol = d * d)
+  S <- matrix(
+    0,
+    nrow = d * d,
+    ncol = d * d
+  )
   
   for (a in seq_len(d)) {
     for (b in seq_len(d)) {
@@ -389,20 +477,23 @@ build_graph_operators <- function(
     }
   }
   
-  global_symmetrizer <- Matrix::bdiag(rep(list(S), n))
+  global_symmetrizer <- Matrix::bdiag(
+    rep(list(S), n)
+  )
   
   B <- global_symmetrizer %*% H
   
   structure(
     list(
       dimension = d,
-      axes = colnames(graph$prepared$reference_position),
+      axes = axes,
       node_ids = ids,
       
       H = H,
       B = B,
       
       diagnostics = inspection$diagnostics,
+      
       settings = c(
         inspection$settings,
         list(rank_deficient = rank_deficient)
@@ -410,19 +501,24 @@ build_graph_operators <- function(
       
       conditions_applied = FALSE
     ),
+    
     class = "graph_operators"
   )
 }
 
 
 # ------------------------------------------------------------
-# 4. Evaluate reconstructed gradients and strains
+# 4. Evaluate gradients and strains
 #
-# Input:
-#   displacement matrix: n_nodes x dimension
+# displacement:
+#   Numeric matrix: n_nodes x spatial_dimension
 #
-# Named rows are aligned by node ID.
-# Unnamed rows must already follow operators$node_ids.
+# Named rows/columns are aligned by node ID / axis name.
+# Unnamed rows/columns must already use the correct order.
+#
+# Return:
+#   gradient[a,b,i]
+#   strain[a,b,i]
 # ------------------------------------------------------------
 
 evaluate_graph_kinematics <- function(
@@ -431,7 +527,7 @@ evaluate_graph_kinematics <- function(
 ) {
   
   if (!inherits(operators, "graph_operators")) {
-    stop("operators must be graph_operators.")
+    stop("operators must be graph_operators.", call. = FALSE)
   }
   
   n <- length(operators$node_ids)
@@ -444,7 +540,8 @@ evaluate_graph_kinematics <- function(
       any(!is.finite(displacement))) {
     stop(
       "displacement must be a finite numeric ",
-      "n_nodes x dimension matrix."
+      "n_nodes x dimension matrix.",
+      call. = FALSE
     )
   }
   
@@ -453,9 +550,12 @@ evaluate_graph_kinematics <- function(
     labels <- rownames(displacement)
     
     if (anyNA(labels) ||
-        anyDuplicated(labels) ||
+        anyDuplicated(labels) > 0L ||
         !setequal(labels, operators$node_ids)) {
-      stop("Displacement row names must match node IDs.")
+      stop(
+        "Displacement row names must match node IDs.",
+        call. = FALSE
+      )
     }
     
     displacement <- displacement[
@@ -468,9 +568,12 @@ evaluate_graph_kinematics <- function(
     labels <- colnames(displacement)
     
     if (anyNA(labels) ||
-        anyDuplicated(labels) ||
+        anyDuplicated(labels) > 0L ||
         !setequal(labels, operators$axes)) {
-      stop("Displacement columns must match spatial axes.")
+      stop(
+        "Displacement columns must match spatial axes.",
+        call. = FALSE
+      )
     }
     
     displacement <- displacement[
@@ -478,7 +581,7 @@ evaluate_graph_kinematics <- function(
     ]
   }
   
-  # Node-major ordering.
+  # Node-major displacement vector.
   U <- as.vector(t(displacement))
   
   tensor_dimensions <- c(d, d, n)

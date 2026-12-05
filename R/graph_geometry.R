@@ -4,7 +4,9 @@
 # Node-oriented graph input: 1D, 2D and 3D
 # ============================================================
 #
-# Dimension is inferred from node reference positions.
+# By default, exactly constant reference-coordinate columns are omitted
+# from a varying geometry. Axis labels are preserved (e.g. x,z).
+# Use check_dimension = FALSE to keep the input embedding.
 #
 # Coordinate/component order:
 #   1D: x
@@ -83,11 +85,41 @@ graph_check_id <- function(x, name) {
 }
 
 
+graph_reduce_node_axes <- function(node, axes, keep) {
+  for (state in c("u", "v")) {
+    if (any(node$initial[[state]][-keep] != 0)) {
+      stop("Nonzero initial ", state, " along an omitted axis. Supply an ",
+           "explicit mechanical embedding or set check_dimension = FALSE.")
+    }
+    node$initial[[state]] <- node$initial[[state]][keep]
+  }
+  node$reference <- node$reference[keep]
+  node$conditions <- Filter(Negate(is.null), lapply(node$conditions, function(bc) {
+    if (!identical(bc$type, "fixed")) return(bc)
+    components <- graph_get(bc, "components", axes)
+    if (!is.character(components) || !length(components) || anyNA(components) ||
+        anyDuplicated(components) || !all(components %in% axes)) {
+      stop("Invalid fixed components in the input coordinates.")
+    }
+    retained <- components %in% axes[keep]
+    if (!is.null(bc$value)) {
+      graph_check_vector(bc$value, "Fixed displacement", length(components))
+      if (any(bc$value[!retained] != 0)) stop("Nonzero displacement on an omitted axis.")
+      bc$value <- bc$value[retained]
+    }
+    if (!any(retained)) return(NULL)
+    bc$components <- components[retained]
+    bc
+  }))
+  node
+}
+
 create_model_graph <- function(
     nodes,
     edges = list(),
     rigid_groups = list(),
-    metadata = list()
+    metadata = list(),
+    check_dimension = TRUE
 ) {
   
   graph_check_named_list(nodes, "nodes", allow_empty = FALSE)
@@ -97,6 +129,8 @@ create_model_graph <- function(
   if (!is.list(metadata) || is.data.frame(metadata)) {
     stop("metadata must be a list.", call. = FALSE)
   }
+  if (!is.logical(check_dimension) || length(check_dimension) != 1L ||
+      is.na(check_dimension)) stop("check_dimension must be TRUE or FALSE.")
   
   node_ids <- names(nodes)
   edge_ids <- names(edges)
@@ -211,6 +245,28 @@ create_model_graph <- function(
   
   X <- do.call(rbind, lapply(nodes, function(node) node$reference))
   dimnames(X) <- list(node_ids, axes)
+  input_geometry <- list(axes = axes, retained = seq_len(dimension),
+                         affine_rank = NA_integer_, reference = X)
+  if (check_dimension) {
+    centered <- sweep(X, 2L, X[1L, ], "-")
+    singular <- svd(centered, nu = 0L, nv = 0L)$d
+    input_geometry$affine_rank <- sum(singular > max(singular) * 1e-10)
+    keep <- which(colSums(centered != 0) > 0L)
+    if (length(keep) > 0L && length(keep) < dimension) {
+      input_geometry$retained <- keep
+      nodes <- lapply(nodes, graph_reduce_node_axes, axes = axes, keep = keep)
+      message("Reference coordinates: ", dimension, "D input, using ",
+              length(keep), "D (", paste(axes[keep], collapse = ", "), ").")
+      axes <- axes[keep]
+      dimension <- length(axes)
+      X <- X[, keep, drop = FALSE]
+    }
+    if (input_geometry$affine_rank < dimension) {
+      message("Reference positions span ", input_geometry$affine_rank,
+              " of ", dimension, " dimensions. For a lower-dimensional ",
+              "model, supply intrinsic coordinates; no axes are rotated automatically.")
+    }
+  }
   
   # ----------------------------------------------------------
   # Validate edges
@@ -370,6 +426,7 @@ create_model_graph <- function(
     list(
       dimension = dimension,
       axes = axes,
+      input_geometry = input_geometry,
       
       nodes = nodes,
       edges = edges,

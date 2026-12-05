@@ -322,7 +322,7 @@ pacing_pulse <- function(t, parameters = list()) {
 # ------------------------------------------------------------
 # 5. Active longitudinal sarcomere forces
 #
-# For a 2D grid, longitudinal direction is the first axis.
+# For a 1D, 2D or 3D grid, the longitudinal direction is the first axis.
 #
 # tension(X_left, X_right, parameters):
 #   returns a nonnegative peak tensile FORCE for one bond.
@@ -338,7 +338,8 @@ pacing_pulse <- function(t, parameters = list()) {
 # There is currently no length/velocity dependence.
 #
 # thickness:
-#   out-of-plane thickness in consistent physical units.
+#   cross-sectional area in 1D or out-of-plane thickness in 2D. In 3D
+#   the three control widths already give the volume (thickness = 1).
 # ------------------------------------------------------------
 
 
@@ -348,16 +349,14 @@ make_sarcomere_force_profile <- function(
     grid_bounds,
     spacing,
     tension,
-    origin = c(0, 0),
+    origin = rep(0, length(spacing)),
     thickness = 1
 ) {
   dimension <- check_field_geometry(
     grid_bounds, spacing, origin
   )
   
-  if (dimension != 2L) {
-    stop("The sarcomere force profile currently requires a 2D grid.")
-  }
+  longitudinal_step <- as.integer(seq_len(dimension) == 1L)
   
   if (!is.function(tension)) {
     stop("tension must be a function(X_left, X_right, parameters).")
@@ -365,6 +364,9 @@ make_sarcomere_force_profile <- function(
   
   check_scalar(thickness, "thickness")
   
+  if (dimension == 3L && thickness != 1) {
+    stop("In 3D the grid spacing defines the full volume; use thickness = 1.")
+  }
   if (thickness <= 0) {
     stop("thickness must be positive.")
   }
@@ -383,8 +385,8 @@ make_sarcomere_force_profile <- function(
   function(X, parameters = list()) {
     check_vector(X, "X")
     
-    if (length(X) != 2L) {
-      stop("X must have two components.")
+    if (length(X) != dimension) {
+      stop("X must have one component per grid axis.")
     }
     
     grid_index <- lower + (X - origin) / spacing
@@ -397,7 +399,7 @@ make_sarcomere_force_profile <- function(
     }
     
     bond_tension <- function(left_index) {
-      right_index <- left_index + c(1, 0)
+      right_index <- left_index + longitudinal_step
       
       X_left <- origin + (left_index - lower) * spacing
       X_right <- origin + (right_index - lower) * spacing
@@ -421,7 +423,7 @@ make_sarcomere_force_profile <- function(
     
     # The left bond pulls the node toward -x.
     left_force <- if (index[1] > lower[1]) {
-      bond_tension(index - c(1, 0))
+      bond_tension(index - longitudinal_step)
     } else {
       0
     }
@@ -433,10 +435,7 @@ make_sarcomere_force_profile <- function(
     
     volume <- prod(widths) * thickness
     
-    c(
-      (right_force - left_force) / volume,
-      0
-    )
+    longitudinal_step * ((right_force - left_force) / volume)
   }
 }
 
@@ -619,7 +618,7 @@ make_field_binding <- function(
     parameters,
     grid_bounds,
     spacing,
-    origin = c(0, 0)
+    origin = rep(0, length(spacing))
 ) {
   required <- c(
     "E", "D", "rho", "kappa",

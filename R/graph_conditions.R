@@ -18,6 +18,11 @@
 # hold the entire group at its initial pose. One fully fixed member
 # serves as a pivot. Two distinct fixed points fix the entire group.
 #
+# In 3D one immobilized point is a spherical pivot. Collinear fixed points
+# define a hinge, and three non-collinear fixed points immobilize the body.
+# A collinear group has no observable spin about its own line. In 1D a
+# free rigid group translates, and fixing a member immobilizes the group.
+#
 # This module validates the conditions and returns the initial data and
 # kinematic modes for a later reduced ODE model.
 
@@ -110,9 +115,7 @@ prepare_graph_conditions <- function(
   }
 
   group_ids <- unique(unname(group_of[!is.na(group_of)]))
-  if (length(group_ids) > 0L && dimension != 2L) {
-    stop("Rigid groups require a 2D graph.", call. = FALSE)
-  }
+  prepare_group <- if (dimension == 2L) prepare_planar_rigid_group else prepare_axial_or_spatial_group
 
   # Apply the prescribed displacement exactly before fitting an initial pose.
   u[fixed] <- fixed_values[fixed]
@@ -125,7 +128,7 @@ prepare_graph_conditions <- function(
     }
 
     group <- graph_get(graph$rigid_groups, id, list())
-    rigid[[id]] <- prepare_planar_rigid_group(
+    rigid[[id]] <- prepare_group(
       X = X[members, , drop = FALSE],
       x = X[members, , drop = FALSE] + u[members, , drop = FALSE],
       v = v[members, , drop = FALSE],
@@ -258,4 +261,81 @@ prepare_planar_rigid_group <- function(
     center_type = center_type,
     diagnostics = list(geometry_error = geometry_error, velocity_error = velocity_error)
   )
+}
+
+# Use the validated current shape at t=0 as the body frame. This makes
+# the initial orientation the identity even for a pre-rotated group.
+prepare_axial_or_spatial_group <- function(
+    X, x, v, nodes, fixed, hold_group, label,
+    position_tolerance, velocity_tolerance
+) {
+  d <- ncol(X)
+  members <- rownames(X)
+  fixed_count <- rowSums(fixed)
+  anchors <- which(fixed_count == d)
+  mode <- if (hold_group) "fixed" else if (length(anchors)) "pinned" else "free"
+  if (d == 1L && length(anchors)) mode <- "fixed"
+
+  center <- if (length(anchors)) x[anchors[1L], ] else colMeans(x)
+  ref_center <- if (length(anchors)) X[anchors[1L], ] else colMeans(X)
+  offsets <- sweep(x, 2L, center)
+  ref <- sweep(X, 2L, ref_center)
+  if (max(sqrt(rowSums(ref^2))) <= position_tolerance) {
+    stop(label, " has insufficient reference extent.", call. = FALSE)
+  }
+  if (d == 3L) {
+    fit <- svd(crossprod(offsets, ref))
+    signs <- c(1, 1, sign(det(fit$u %*% t(fit$v))))
+    rotation <- fit$u %*% diag(signs) %*% t(fit$v)
+    ref <- ref %*% t(rotation)
+  }
+  geometry_error <- max(sqrt(rowSums((ref - offsets)^2)))
+  if (geometry_error > position_tolerance) stop(label, " has a deformed initial shape.")
+
+  affine_basis <- function(rows) {
+    fit <- svd(rows, nu = 0L, nv = 3L)
+    threshold <- max(position_tolerance, max(fit$d) * 1e-12)
+    list(rank = sum(fit$d > threshold), vectors = fit$v)
+  }
+
+  angular_axes <- matrix(numeric(), d, 0L)
+  if (d == 3L && mode != "fixed") {
+    shape <- affine_basis(offsets)
+    angular_axes <- if (shape$rank == 1L) shape$vectors[, 2:3, drop = FALSE] else diag(3)
+    if (length(anchors) >= 2L) {
+      support <- affine_basis(offsets[anchors, , drop = FALSE])
+      if (support$rank >= 2L || (support$rank == 1L && shape$rank == 1L)) {
+        mode <- "fixed"
+      } else if (support$rank == 1L) {
+        mode <- "hinge"
+        angular_axes <- support$vectors[, 1L, drop = FALSE]
+      }
+    }
+  }
+  if (mode != "fixed" && any(fixed_count > 0L & fixed_count < d)) {
+    stop(label, " has an axis-only support. A moving rigid group requires support at a whole node.")
+  }
+
+  speed <- if (mode == "free") colMeans(v) else numeric(d)
+  fitted <- matrix(speed, nrow(v), d, byrow = TRUE)
+  angular_speed <- numeric(0)
+  if (d == 3L && mode != "fixed") {
+    tangent <- do.call(rbind, lapply(seq_len(nrow(offsets)), function(i) {
+      apply(angular_axes, 2L, graph_cross3, b = offsets[i, ])
+    }))
+    angular_speed <- as.numeric(qr.solve(tangent, as.vector(t(v - fitted))))
+    fitted <- fitted + matrix(tangent %*% angular_speed, ncol = 3L, byrow = TRUE)
+  }
+  velocity_error <- max(sqrt(rowSums((v - fitted)^2)))
+  if (velocity_error > velocity_tolerance) stop(label, " has incompatible initial rigid velocities.")
+
+  list(nodes = members, mode = mode, body_offsets = offsets, angular_axes = angular_axes,
+       initial = list(center = center, velocity = speed, angular_speed = angular_speed,
+                      nodal_velocity = v),
+       diagnostics = list(geometry_error = geometry_error, velocity_error = velocity_error))
+}
+
+graph_cross3 <- function(a, b) {
+  c(a[2L]*b[3L] - a[3L]*b[2L], a[3L]*b[1L] - a[1L]*b[3L],
+    a[1L]*b[2L] - a[2L]*b[1L])
 }

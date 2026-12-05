@@ -22,7 +22,11 @@
 # Formulas are kept as text. Supply a numeric start value for each custom
 # symbol. The supported formula syntax is arithmetic (+, -, *, /, ^),
 # parentheses, sqrt, exp, log, sin, cos, tan and tanh. Functions that define
-# spatial fields receive reference geometry and node attributes.
+# spatial fields receive X in the original input coordinates. The node
+# argument is the normalized model node (its u and v use retained axes).
+# If the original tensor is supplied after axis reduction, restricting all
+# four indices evaluates the material law at zero omitted strain and
+# retains its in-plane stresses (no plane-stress condensation).
 #
 # Mark active edges with edge$properties$active = TRUE. Set
 # edge$properties$tension to a number, a formula or a function
@@ -96,6 +100,15 @@ prepare_graph_fields <- function(
 
   d <- graph$dimension
   tensor_dimensions <- rep.int(d, 4L)
+  input_geometry <- graph$input_geometry
+  input_X <- if (is.null(input_geometry)) graph$prepared$reference_position else input_geometry$reference
+  restrict_tensor <- function(value) {
+    if (ncol(input_X) != d && identical(dim(value), rep.int(ncol(input_X), 4L))) {
+      k <- input_geometry$retained
+      return(value[k, k, k, k, drop = FALSE])
+    }
+    value
+  }
   if (is.null(E)) E <- graph_isotropic_tensor(d, "lambda_E", "mu_E")
   if (is.null(D)) D <- graph_isotropic_tensor(d, "lambda_D", "mu_D")
 
@@ -111,11 +124,11 @@ prepare_graph_fields <- function(
     label <- paste0("Node '", id, "'")
     at_node <- function(name, field) {
       value <- graph_get(node$properties, name, field)
-      if (is.function(value)) value(node$reference, node) else value
+      if (is.function(value)) value(input_X[id, ], node) else value
     }
 
-    elasticity[[id]] <- graph_field_text(at_node("E", E), paste(label, "E"), tensor_dimensions)
-    viscosity[[id]] <- graph_field_text(at_node("D", D), paste(label, "D"), tensor_dimensions)
+    elasticity[[id]] <- graph_field_text(restrict_tensor(at_node("E", E)), paste(label, "E"), tensor_dimensions)
+    viscosity[[id]] <- graph_field_text(restrict_tensor(at_node("D", D)), paste(label, "D"), tensor_dimensions)
     restoring[[id]] <- graph_field_scalar(at_node("kappa", kappa), paste(label, "kappa"))
     explicit_mass <- graph_get(node$properties, "mass")
     if (is.null(explicit_mass)) {
@@ -128,7 +141,7 @@ prepare_graph_fields <- function(
   }
 
   active_edges <- list()
-  X <- graph$prepared$reference_position
+  X <- input_X
   for (id in names(graph$edges)) {
     edge <- graph$edges[[id]]
     label <- paste0("Edge '", id, "'")
